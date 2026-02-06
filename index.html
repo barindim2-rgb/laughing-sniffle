@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Crypto Trader Mini Game</title>
+    <style>
+        body {
+            background: #0f172a;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .game {
+            max-width: 400px;
+            margin: auto;
+            background: #020617;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px #38bdf8;
+        }
+
+        h1 {
+            color: #38bdf8;
+        }
+
+        .price {
+            font-size: 32px;
+            margin: 15px 0;
+        }
+
+        .balance {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        input {
+            padding: 8px;
+            width: 100px;
+            text-align: center;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .up {
+            background: #22c55e;
+            color: black;
+        }
+
+        .down {
+            background: #ef4444;
+            color: white;
+        }
+
+        .log {
+            margin-top: 15px;
+            background: #020617;
+            height: 120px;
+            overflow-y: auto;
+            font-size: 14px;
+            text-align: left;
+            padding: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="game">
+
+    <h1>📊 Crypto Trader</h1>
+
+    <div class="balance">
+        Баланс: $<span id="balance">1000</span>
+    </div>
+
+    <div class="price">
+        Цена: $<span id="price">20000</span>
+    </div>
+
+    <div>
+        Ставка:
+        <input type="number" id="bet" value="50" min="1">
+    </div>
+
+    <div>
+        <button class="up" onclick="trade('up')">📈 Вверх</button>
+        <button class="down" onclick="trade('down')">📉 Вниз</button>
+    </div>
+
+    <div id="result"></div>
+
+    <div class="log" id="log"></div>
+
+</div>
+
+
+<script>
+
+let balance = 1000;
+let price = 20000;
+
+const balanceEl = document.getElementById("balance");
+const priceEl = document.getElementById("price");
+const resultEl = document.getElementById("result");
+const logEl = document.getElementById("log");
+
+
+function trade(direction) {
+
+    let bet = Number(document.getElementById("bet").value);
+
+    if (bet <= 0 || bet > balance) {
+        alert("Неверная ставка!");
+        return;
+    }
+
+    let oldPrice = price;
+
+    // Случайное движение (-5% до +5%)
+    let changePercent = (Math.random() * 10 - 5);
+    price = Math.round(price + price * changePercent / 100);
+
+    let wentUp = price > oldPrice;
+
+    let win = false;
+
+    if (direction === "up" && wentUp) win = true;
+    if (direction === "down" && !wentUp) win = true;
+
+
+    if (win) {
+        let profit = Math.round(bet * 0.9);
+        balance += profit;
+        resultEl.innerHTML = "✅ Вы выиграли: +$" + profit;
+        resultEl.style.color = "#22c55e";
+        addLog("WIN +" + profit);
+    } 
+    else {
+        balance -= bet;
+        resultEl.innerHTML = "❌ Проигрыш: -$" + bet;
+        resultEl.style.color = "#ef4444";
+        addLog("LOSE -" + bet);
+    }
+
+
+    updateUI();
+
+
+    if (balance <= 0) {
+        alert("💀 Ты слил депозит!");
+        resetGame();
+    }
+}
+
+
+function updateUI() {
+    balanceEl.textContent = balance;
+    priceEl.textContent = price;
+}
+
+
+function addLog(text) {
+    let time = new Date().toLocaleTimeString();
+    logEl.innerHTML = `[${time}] ${text}<br>` + logEl.innerHTML;
+}
+
+
+function resetGame() {
+    balance = 1000;
+    price = 20000;
+    logEl.innerHTML = "";
+    resultEl.innerHTML = "";
+    updateUI();
+}
+
+</script>
+
+</body>
+</html>
